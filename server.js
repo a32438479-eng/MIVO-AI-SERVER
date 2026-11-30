@@ -1,85 +1,23 @@
-import express from "express";
-import cors from "cors";
-import rateLimit from "express-rate-limit";
-import { GoogleGenAI } from "@google/genai";
+
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+const { GoogleGenerativeAI } = require("@google/generative-ai");
+
+dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.GEMINI_API_KEY;
 
 app.use(cors());
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "10mb" }));
 
-app.use(
-  "/api/",
-  rateLimit({
-    windowMs: 60 * 1000,
-    max: 30,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: {
-      success: false,
-      error: "تم تجاوز الحد المسموح من الطلبات، حاول بعد دقيقة."
-    }
-  })
-);
+const PORT = process.env.PORT || 3000;
 
-if (!API_KEY) {
-  console.error("GEMINI_API_KEY is missing in environment variables!");
-}
+const genAI = process.env.GEMINI_API_KEY
+  ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
+  : null;
 
-const ai = API_KEY ? new GoogleGenAI({ apiKey: API_KEY }) : null;
-
-function buildRequestConfig(body = {}) {
-  const mode = body.mode || "assistant";
-
-  if (mode === "translate") {
-    const text = String(body.text || "").trim();
-    const from = String(body.from || "auto").trim();
-    const to = String(body.to || "en").trim();
-
-    if (!text) return null;
-
-    const targetLanguage =
-      to === "ar" ? "العربية" : to === "en" ? "الإنجليزية" : to;
-    const sourceLanguage =
-      from === "auto"
-        ? "اكتشف لغة النص تلقائياً"
-        : from === "ar"
-        ? "العربية"
-        : from === "en"
-        ? "الإنجليزية"
-        : from;
-
-    return {
-      systemInstruction:
-        "أنت مترجم دقيق وموثوق. قدم الترجمة المباشرة والواضحة للنص المطلوب باللغة الهدف فقط دون حشو أو مقدمات طويلة.",
-      contents: `اللغة المصدر: ${sourceLanguage}\nاللغة الهدف: ${targetLanguage}\nالنص:\n${text}`
-    };
-  }
-
-  if (mode === "grammar") {
-    const schoolYear = String(body.schoolYear || "").trim();
-    const sentence = String(body.sentence || "").trim();
-
-    if (!schoolYear || !sentence) return null;
-
-    return {
-      systemInstruction: `أنت أستاذ لغة عربية متخصص في الإعراب وفق المناهج الدراسية. اضبط مستوى المصطلحات النحوية وطريقة الشرح لتناسب بدقة السنة الدراسية "${schoolYear}"، مع ترتيب واضح ومباشر للكلمات والوظائف النحوية دون تعقيد يتجاوز مقررات هذا المستوى.`,
-      contents: `السنة الدراسية: ${schoolYear}\nالجملة:\n${sentence}\n\nأعرب الجملة بوضوح وترتيب مناسب لهذه السنة الدراسية.`
-    };
-  }
-
-  const prompt = String(body.prompt || "").trim();
-  if (!prompt) return null;
-
-  return {
-    systemInstruction:
-      "أنت مساعد ذكي مفيد ومنظم داخل موقع MIVO. أجب بدقة وبوضوح وبنفس لغة سؤال المستخدم.",
-    contents: prompt
-  };
-}
-
+// التحقق من تشغيل الخادم
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -87,49 +25,130 @@ app.get("/", (req, res) => {
   });
 });
 
+// إعداد طلبات الذكاء الاصطناعي
 app.post("/api/ai", async (req, res) => {
   try {
-    if (!ai) {
+    if (!genAI) {
       return res.status(500).json({
         success: false,
-        error: "مفتاح الذكاء الاصطناعي غير مضبوط على الخادم."
+        error: "GEMINI_API_KEY is missing"
       });
     }
 
-    const config = buildRequestConfig(req.body);
-    if (!config) {
+    const { mode, prompt, text, from, to, sentence, schoolYear } =
+      req.body || {};
+
+    let instruction = "";
+
+    // المساعد الذكي
+    if (mode === "assistant") {
+      if (!prompt || typeof prompt !== "string") {
+        return res.status(400).json({
+          success: false,
+          error: "Please enter your question"
+        });
+      }
+
+      instruction = `
+أنت المساعد الذكي MIVO.
+أجب عن أسئلة المستخدم بدقة ووضوح.
+استخدم لغة المستخدم في الإجابة.
+اشرح التمارين خطوة بخطوة عندما يُطلب منك ذلك.
+كن طبيعياً ومفيداً.
+
+سؤال المستخدم:
+${prompt}
+`;
+    }
+
+    // الترجمة الذكية
+    else if (mode === "translate") {
+      if (!text || typeof text !== "string") {
+        return res.status(400).json({
+          success: false,
+          error: "Please enter text to translate"
+        });
+      }
+
+      const languages = {
+        ar: "Arabic",
+        en: "English",
+        auto: "automatically detected source language"
+      };
+
+      instruction = `
+Translate the following text accurately.
+
+Source language: ${languages[from] || "auto"}
+Target language: ${languages[to] || "English"}
+
+Preserve the original meaning, tone and formatting.
+Return only the translated text.
+
+Text:
+${text}
+`;
+    }
+
+    // الإعراب الذكي
+    else if (mode === "grammar") {
+      if (
+        !sentence ||
+        typeof sentence !== "string" ||
+        !schoolYear
+      ) {
+        return res.status(400).json({
+          success: false,
+          error: "School year and sentence are required"
+        });
+      }
+
+      instruction = `
+أنت مساعد متخصص في اللغة العربية والإعراب.
+
+أعرب الجملة التالية إعراباً صحيحاً ومناسباً لمستوى التلميذ.
+
+السنة الدراسية: ${schoolYear}
+
+الجملة:
+${sentence}
+
+المطلوب:
+1. اكتب الجملة.
+2. أعرب الكلمات بالترتيب.
+3. اذكر العلامات الإعرابية.
+4. اشرح بطريقة بسيطة تناسب السنة الدراسية.
+5. لا تخترع قواعد غير صحيحة.
+
+اكتب الإجابة باللغة العربية بشكل منظم.
+`;
+    }
+
+    else {
       return res.status(400).json({
         success: false,
-        error: "البيانات المرسلة غير مكتملة أو غير صالحة."
+        error: "Unknown AI mode"
       });
     }
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: config.contents,
-      config: {
-        systemInstruction: config.systemInstruction
-      }
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash"
     });
 
-    const output = (response?.text || "").trim();
-    if (!output) {
-      return res.status(502).json({
-        success: false,
-        error: "لم يتم استلام رد من النموذج."
-      });
-    }
+    const result = await model.generateContent(instruction);
+    const reply = result.response.text();
 
     return res.json({
       success: true,
-      reply: output,
-      text: output
+      reply
     });
+
   } catch (error) {
-    console.error("AI endpoint error:", error);
+    console.error("MIVO AI Error:", error);
+
     return res.status(500).json({
       success: false,
-      error: "حدث خطأ أثناء الاتصال بخدمة الذكاء الاصطناعي."
+      error: "AI processing failed. Please try again later."
     });
   }
 });
