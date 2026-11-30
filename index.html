@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="MIVO - Your Digital World">
+  <title>MIVO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- شاشة الحساب -->
+  <main id="authScreen" class="auth-screen">
+    <div class="auth-card glass">
+      <div class="brand-logo">M</div>
+      <h1 class="brand-name">MIVO</h1>
+      <p class="brand-subtitle" data-i18n="welcome">
+        عالمك الرقمي في مكان واحد
+      </p>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="active" data-i18n="login">تسجيل الدخول</button>
+        <button id="registerTab" data-i18n="register">إنشاء حساب</button>
+      </div>
+
+      <form id="loginForm">
+        <label data-i18n="email">البريد الإلكتروني</label>
+        <input id="loginEmail" type="email" required autocomplete="email"
+          placeholder="example@email.com">
+
+        <label data-i18n="password">كلمة المرور</label>
+        <input id="loginPassword" type="password" required
+          autocomplete="current-password" placeholder="••••••••">
+
+        <button type="submit" class="primary-btn" data-i18n="login">تسجيل الدخول</button>
+        <button type="button" id="forgotPassword" class="text-btn"
+          data-i18n="forgot">نسيت كلمة المرور؟</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <label data-i18n="name">الاسم</label>
+        <input id="registerName" type="text" required maxlength="40"
+          autocomplete="name" placeholder="اسمك">
+
+        <label data-i18n="email">البريد الإلكتروني</label>
+        <input id="registerEmail" type="email" required autocomplete="email"
+          placeholder="example@email.com">
+
+        <label data-i18n="password">كلمة المرور</label>
+        <input id="registerPassword" type="password" required minlength="6"
+          autocomplete="new-password" placeholder="6 أحرف على الأقل">
+
+        <button type="submit" class="primary-btn" data-i18n="register">إنشاء حساب</button>
+      </form>
+
+      <div class="auth-settings">
+        <button id="authLanguage" type="button">English</button>
+        <button id="authTheme" type="button" aria-label="تغيير المظهر">☀️</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- التطبيق -->
+  <div id="appScreen" class="app-screen" hidden>
+
+    <header class="topbar glass">
+      <button id="menuToggle" class="icon-btn" aria-label="القائمة">☰</button>
+      <div class="mini-brand"><span>M</span> MIVO</div>
+      <div class="top-actions">
+        <button id="languageToggle" class="icon-btn">EN</button>
+        <button id="themeToggle" class="icon-btn" aria-label="تغيير المظهر">☀️</button>
+      </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar glass">
+      <div class="sidebar-brand">MIVO</div>
+
+      <div class="user-info">
+        <div id="userAvatar" class="avatar">M</div>
+        <div>
+          <strong id="userName">مستخدم MIVO</strong>
+          <small id="userEmail"></small>
+        </div>
+      </div>
+
+      <p class="nav-heading" data-i18n="menu">القائمة الرئيسية</p>
+
+      <nav id="mainNav">
+        <button class="nav-item active" data-page="home">⌂ <span data-i18n="home">الرئيسية</span></button>
+        <button class="nav-item" data-page="ai">✧ <span data-i18n="ai">المساعد الذكي</span></button>
+        <button class="nav-item" data-page="notes">▤ <span data-i18n="notes">الملاحظات</span></button>
+        <button class="nav-item" data-page="tasks">▣ <span data-i18n="tasks">المهام والمواعيد</span></button>
+        <button class="nav-item" data-page="translate">文 <span data-i18n="translate">الترجمة الذكية</span></button>
+        <button class="nav-item" data-page="calculator">＋ <span data-i18n="calculator">الآلة الحاسبة</span></button>
+        <button class="nav-item" data-page="goals">◎ <span data-i18n="goals">الأهداف والإنجازات</span></button>
+        <button class="nav-item" data-page="grammar">عَ <span data-i18n="grammar">الإعراب الذكي</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button id="logoutBtn" class="logout-btn" data-i18n="logout">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- زر الرجوع -->
+      <button id="backButton" class="back-button"
+        type="button" style="display:none"
+        aria-label="الرجوع إلى الصفحة السابقة">
+        <span>←</span>
+        <span data-i18n="back">رجوع</span>
+      </button>
+
+      <!-- الرئيسية -->
+      <section id="page-home" class="page active">
+        <div class="welcome-section">
+          <span class="eyebrow" data-i18n="dashboard">مساحة عملك</span>
+          <h1><span data-i18n="hello">مرحباً بك</span>، <span id="welcomeName">!</span></h1>
+          <p data-i18n="homeDesc">كل أدواتك في مكان واحد.</p>
+        </div>
+
+        <h2 class="section-title" data-i18n="services">خدمات MIVO</h2>
+
+        <div class="services-grid">
+          <button class="service-card glass" data-page="ai">
+            <span class="service-icon">✧</span>
+            <strong data-i18n="ai">المساعد الذكي</strong>
+            <small data-i18n="aiDesc">اسأل وحلل واكتب</small>
+          </button>
+
+          <button class="service-card glass" data-page="notes">
+            <span class="service-icon">▤</span>
+            <strong data-i18n="notes">الملاحظات</strong>
+            <small data-i18n="notesDesc">احفظ أفكارك</small>
+          </button>
+
+          <button class="service-card glass" data-page="tasks">
+            <span class="service-icon">▣</span>
+            <strong data-i18n="tasks">المهام والمواعيد</strong>
+            <small data-i18n="tasksDesc">نظم وقتك</small>
+          </button>
+
+          <button class="service-card glass" data-page="translate">
+            <span class="service-icon">文</span>
+            <strong data-i18n="translate">الترجمة الذكية</strong>
+            <small data-i18n="translateDesc">ترجم النصوص</small>
+          </button>
+
+          <button class="service-card glass" data-page="calculator">
+            <span class="service-icon">＋</span>
+            <strong data-i18n="calculator">الآلة الحاسبة</strong>
+            <small data-i18n="calculatorDesc">احسب بسهولة</small>
+          </button>
+
+          <button class="service-card glass" data-page="goals">
+            <span class="service-icon">◎</span>
+            <strong data-i18n="goals">الأهداف والإنجازات</strong>
+            <small data-i18n="goalsDesc">تابع أهدافك</small>
+          </button>
+
+          <button class="service-card glass" data-page="grammar">
+            <span class="service-icon">عَ</span>
+            <strong data-i18n="grammar">الإعراب الذكي</strong>
+            <small data-i18n="grammarDesc">أعرب الجمل العربية</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- المساعد الذكي -->
+      <section id="page-ai" class="page">
+        <h1 data-i18n="ai">المساعد الذكي</h1>
+        <p data-i18n="aiDesc">اسأل وحلل واكتب</p>
+        <div class="tool-card glass">
+          <textarea id="aiInput" placeholder="اكتب سؤالك هنا..."></textarea>
+          <button id="aiSend" class="primary-btn" data-i18n="send">إرسال</button>
+          <div id="aiResult" class="result-area"></div>
+        </div>
+      </section>
+
+      <!-- الملاحظات -->
+      <section id="page-notes" class="page">
+        <h1 data-i18n="notes">الملاحظات</h1>
+        <div class="tool-card glass">
+          <input id="noteTitle" placeholder="عنوان الملاحظة">
+          <textarea id="noteContent" placeholder="اكتب ملاحظتك..."></textarea>
+          <button id="saveNote" class="primary-btn" data-i18n="save">حفظ</button>
+          <div id="notesList" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- المهام والمواعيد -->
+      <section id="page-tasks" class="page">
+        <h1 data-i18n="tasks">المهام والمواعيد</h1>
+        <div class="tool-card glass">
+          <input id="taskTitle" placeholder="اسم المهمة">
+          <input id="taskDate" type="datetime-local">
+          <button id="addTask" class="primary-btn" data-i18n="add">إضافة</button>
+          <div id="tasksList" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- الترجمة -->
+      <section id="page-translate" class="page">
+        <h1 data-i18n="translate">الترجمة الذكية</h1>
+        <div class="tool-card glass">
+          <select id="translateFrom">
+            <option value="auto">اكتشاف اللغة</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+          <select id="translateTo">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+          <textarea id="translateInput" placeholder="النص المراد ترجمته"></textarea>
+          <button id="translateBtn" class="primary-btn" data-i18n="translateBtn">ترجمة</button>
+          <div id="translateResult" class="result-area"></div>
+        </div>
+      </section>
+
+      <!-- الحاسبة -->
+      <section id="page-calculator" class="page">
+        <h1 data-i18n="calculator">الآلة الحاسبة</h1>
+        <div class="tool-card glass calculator">
+          <input id="calcDisplay" type="text" value="0" readonly>
+          <div id="calcButtons" class="calc-grid">
+            <button data-calc="clear">AC</button>
+            <button data-calc="delete">⌫</button>
+            <button data-calc="%">%</button>
+            <button data-calc="/">÷</button>
+            <button data-calc="7">7</button>
+            <button data-calc="8">8</button>
+            <button data-calc="9">9</button>
+            <button data-calc="*">×</button>
+            <button data-calc="4">4</button>
+            <button data-calc="5">5</button>
+            <button data-calc="6">6</button>
+            <button data-calc="-">−</button>
+            <button data-calc="1">1</button>
+            <button data-calc="2">2</button>
+            <button data-calc="3">3</button>
+            <button data-calc="+">+</button>
+            <button data-calc="0" class="wide">0</button>
+            <button data-calc=".">.</button>
+            <button data-calc="=" class="equals">=</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- الأهداف -->
+      <section id="page-goals" class="page">
+        <h1 data-i18n="goals">الأهداف والإنجازات</h1>
+        <div class="tool-card glass">
+          <input id="goalTitle" placeholder="ما هدفك؟">
+          <button id="addGoal" class="primary-btn" data-i18n="add">إضافة</button>
+          <div id="goalsList" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- الإعراب -->
+      <section id="page-grammar" class="page">
+        <h1 data-i18n="grammar">الإعراب الذكي</h1>
+        <p data-i18n="grammarDesc">أعرب الجمل العربية</p>
+        <div class="tool-card glass">
+          <label data-i18n="schoolYear">السنة الدراسية</label>
+          <select id="schoolYear">
+            <option value="">اختر السنة الدراسية</option>
+            <option>السنة الأولى ابتدائي</option>
+            <option>السنة الثانية ابتدائي</option>
+            <option>السنة الثالثة ابتدائي</option>
+            <option>السنة الرابعة ابتدائي</option>
+            <option>السنة الخامسة ابتدائي</option>
+            <option>السنة الأولى متوسط</option>
+            <option>السنة الثانية متوسط</option>
+            <option>السنة الثالثة متوسط</option>
+            <option>السنة الرابعة متوسط</option>
+            <option>السنة الأولى ثانوي</option>
+            <option>السنة الثانية ثانوي</option>
+            <option>السنة الثالثة ثانوي</option>
+          </select>
+          <textarea id="grammarInput" placeholder="اكتب الجملة التي تريد إعرابها..."></textarea>
+          <button id="grammarBtn" class="primary-btn" data-i18n="parse">إعراب الجملة</button>
+          <div id="grammarResult" class="result-area"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
