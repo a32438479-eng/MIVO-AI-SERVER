@@ -548,8 +548,7 @@ $("calcButtons")?.addEventListener("click", event => {
 // وظائف الذكاء الاصطناعي
 // ==============================
 
-// ضع هنا رابط السيرفر الخاص بك متبوعاً بـ /api/ai بعد رفعه على الاستضافة
-const AI_ENDPOINT = "https://your-mivo-server.onrender.com/api/ai";
+const AI_ENDPOINT = "https://mivo-ai-server.onrender.com/api/ai";
 
 async function runAIFeature(payload, buttonId, resultId) {
   const button = $(buttonId);
