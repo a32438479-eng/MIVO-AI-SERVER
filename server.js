@@ -1,21 +1,18 @@
-
-const express = require("express");
-const cors = require("cors");
-const dotenv = require("dotenv");
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-
-dotenv.config();
+import express from "express";
+import cors from "cors";
+import { GoogleGenAI } from "@google/genai";
 
 const app = express();
 
+const PORT = process.env.PORT || 3000;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+
+const genAI = GEMINI_API_KEY
+  ? new GoogleGenAI({ apiKey: GEMINI_API_KEY })
+  : null;
+
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
-
-const PORT = process.env.PORT || 3000;
-
-const genAI = process.env.GEMINI_API_KEY
-  ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-  : null;
 
 // التحقق من تشغيل الخادم
 app.get("/", (req, res) => {
@@ -25,7 +22,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// إعداد طلبات الذكاء الاصطناعي
+// استقبال طلبات الذكاء الاصطناعي
 app.post("/api/ai", async (req, res) => {
   try {
     if (!genAI) {
@@ -35,8 +32,15 @@ app.post("/api/ai", async (req, res) => {
       });
     }
 
-    const { mode, prompt, text, from, to, sentence, schoolYear } =
-      req.body || {};
+    const {
+      mode,
+      prompt,
+      text,
+      from,
+      to,
+      sentence,
+      schoolYear
+    } = req.body || {};
 
     let instruction = "";
 
@@ -124,6 +128,7 @@ ${sentence}
 `;
     }
 
+    // نوع طلب غير معروف
     else {
       return res.status(400).json({
         success: false,
@@ -131,12 +136,20 @@ ${sentence}
       });
     }
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash"
+    // الاتصال بنموذج Gemini
+    const result = await genAI.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: instruction
     });
 
-    const result = await model.generateContent(instruction);
-    const reply = result.response.text();
+    const reply = result.text;
+
+    if (!reply) {
+      return res.status(502).json({
+        success: false,
+        error: "The AI returned an empty response"
+      });
+    }
 
     return res.json({
       success: true,
@@ -153,6 +166,7 @@ ${sentence}
   }
 });
 
+// تشغيل الخادم
 app.listen(PORT, () => {
   console.log(`MIVO AI Server running on port ${PORT}`);
 });
